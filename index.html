@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Notazione Scientifica - Corso di Fisica</title>
+    <title>Notazione Scientifica</title>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Special+Elite&family=Courier+Prime:wght@400;700&family=IM+Fell+English:ital@0;1&display=swap');
         
@@ -519,7 +519,7 @@
         
         <header>
             <h1>Notazione Scientifica</h1>
-            <p class="subtitle">Corso di Fisica - Prof. El Basri Emanuele</p>
+            <p class="subtitle">I.C. "C.Puddu", Corso di Fisica - prof. El Basri</p>
         </header>
         
         <div class="exercise-section">
@@ -641,36 +641,39 @@
         
         function displayNumber() {
             const display = document.getElementById('numberDisplay');
-            
-            // Converti sempre il numero in forma estesa (senza notazione scientifica)
-            let displayValue;
-            
-            if (currentNumber >= 1) {
-                // Per numeri >= 1, mostra come intero senza separatori di migliaia
-                displayValue = Math.round(currentNumber).toString();
-            } else if (currentNumber > 0 && currentNumber < 1) {
-                // Per numeri decimali piccoli, usa toFixed con abbastanza decimali
-                // Determina quanti decimali servono
-                let decimals = 0;
-                let tempNum = currentNumber;
-                while (tempNum < 1 && decimals < 30) {
-                    tempNum *= 10;
-                    decimals++;
-                }
-                decimals += 4; // Aggiungi qualche decimale in più per le cifre significative
-                
-                displayValue = currentNumber.toFixed(decimals);
-                // Rimuovi gli zeri finali inutili dopo il punto decimale
-                displayValue = displayValue.replace(/\.?0+$/, '');
-                // Ma assicurati di mantenere gli zeri significativi all'inizio
-                if (displayValue.includes('.')) {
-                    // Mantieni la forma 0.000...
-                }
+            display.textContent = buildExtendedString(correctCoefficient, correctExponent);
+        }
+
+        // Ricostruisce la forma estesa del numero a partire da coefficiente ed esponente,
+        // evitando che JavaScript usi autonomamente la notazione scientifica.
+        function buildExtendedString(coeff, exp) {
+            // Ottieni le cifre significative come stringa (es. "1.94" → "194")
+            const coeffStr = coeff.toString();
+            const dotIndex = coeffStr.indexOf('.');
+            // Cifre senza il punto decimale
+            let digits = coeffStr.replace('.', '');
+            // Numero di decimali nel coefficiente (es. "1.94" → 2)
+            const decimalsInCoeff = dotIndex === -1 ? 0 : coeffStr.length - dotIndex - 1;
+
+            // L'esponente "reale" della prima cifra è exp,
+            // quindi la virgola si trova dopo la cifra in posizione (decimalsInCoeff) da sinistra.
+            // Calcoliamo la posizione del punto decimale nel risultato finale:
+            // se exp >= 0: il numero ha (exp + 1) cifre intere
+            // se exp < 0:  il numero è 0.000...cifre
+            const integerDigits = exp + 1; // può essere 0 o negativo
+
+            if (integerDigits >= digits.length) {
+                // Numeri grandi: aggiunge zeri in coda
+                const zerosToAdd = integerDigits - digits.length;
+                return digits + '0'.repeat(zerosToAdd);
+            } else if (integerDigits > 0) {
+                // Numero con parte intera e decimale
+                return digits.slice(0, integerDigits) + '.' + digits.slice(integerDigits);
             } else {
-                displayValue = currentNumber.toString();
+                // Numeri piccoli (es. 0.00194): aggiunge zeri iniziali
+                const leadingZeros = -integerDigits; // quanti zeri dopo "0."
+                return '0.' + '0'.repeat(leadingZeros) + digits;
             }
-            
-            display.textContent = displayValue;
         }
         
         function checkAnswer() {
